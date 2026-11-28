@@ -2,6 +2,8 @@
 
 Tuli is a voice-first care companion for the ESP-Mosaico. On the device, tap **Talk with Tuli** to choose an older adult check-in, a child check-in, or a quiet session with a caregiver present.
 
+[Architecture overview](ARCHITECTURE.md)
+
 Use the **Patient** and **Officer** controls on the home screen to switch roles. Patient opens the care flows. Officer offers a short voice readback for field observations and an explicit capture from the camera module in the left slot.
 
 - **Older adult** uses short, respectful turns. It acknowledges resistance and can offer one smaller choice. A second refusal ends the nudge.
