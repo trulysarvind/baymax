@@ -1,0 +1,9 @@
+{
+  "name": "tuli-voice",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "engines": { "node": ">=22" },
+  "scripts": { "start": "node service.mjs", "verify": "node service.mjs --verify" },
+  "dependencies": { "agora-token": "2.0.7" }
+}

@@ -1,0 +1,10 @@
+dependencies:
+  mosaico_module_camera:
+    version: "^0.2"
+    override_path: "../../../../submodule/esp-mosaico-bsp/components/mosaico_module_camera"
+  mosaico_module_interact:
+    version: "^0.1"
+    override_path: "../../../../submodule/esp-mosaico-bsp/components/mosaico_module_interact"
+  mosaico_module_matrix_led:
+    version: "^0.1"
+    override_path: "../../../../submodule/esp-mosaico-bsp/components/mosaico_module_matrix_led"

@@ -1,0 +1,513 @@
+:root {
+  color-scheme: dark;
+  font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  font-size: 20px;
+  font-weight: 500;
+  line-height: 1.4;
+  color: #f5f7fb;
+  background: #0a1425;
+  --panel: #101e32;
+  --surface: #0b1728;
+  --raised: #192b41;
+  --border: #3b5269;
+  --control-border: #5d768e;
+  --muted: #c1cede;
+  --mint: #8eebcd;
+  --mint-ink: #092520;
+  --gold: #ffda8d;
+}
+
+*, *::before, *::after {
+  box-sizing: border-box;
+}
+
+[hidden] {
+  display: none !important;
+}
+
+body {
+  min-width: 280px;
+  min-height: 100vh;
+  margin: 0;
+  background: radial-gradient(ellipse at 7% 0%, #183247 0%, transparent 52%), #0a1425;
+}
+
+button, select, textarea, input {
+  font: inherit;
+}
+
+button, select {
+  min-height: 46px;
+}
+
+button {
+  padding: 0.4rem 0.85rem;
+  border: 1px solid var(--control-border);
+  border-radius: 9px;
+  background: var(--raised);
+  color: inherit;
+  font-weight: 650;
+  line-height: 1.2;
+  cursor: pointer;
+}
+
+button:disabled {
+  opacity: 0.55;
+  cursor: default;
+}
+
+button:not(:disabled):hover {
+  border-color: var(--mint);
+}
+
+:focus-visible {
+  outline: 3px solid var(--gold);
+  outline-offset: 3px;
+}
+
+.shell {
+  width: min(100%, 1240px);
+  margin-inline: auto;
+  padding: 22px 28px 18px;
+}
+
+.masthead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 18px;
+  margin-bottom: 18px;
+}
+
+.brand {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 2px 12px;
+}
+
+.brand strong {
+  color: var(--mint);
+  font-size: 1.55rem;
+  font-weight: 750;
+  letter-spacing: -0.03em;
+}
+
+.brand span {
+  color: var(--muted);
+  font-weight: 600;
+}
+
+.modes, .choices, .tools, .form-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.modes, .choices {
+  width: fit-content;
+  padding: 3px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--surface);
+}
+
+.modes button, .choices button {
+  border-color: transparent;
+  background: transparent;
+  color: var(--muted);
+}
+
+.modes button[aria-pressed="true"], .choices button[aria-pressed="true"] {
+  border-color: #66bfa8;
+  background: #21443f;
+  color: #c5f8e8;
+}
+
+.layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1.12fr) minmax(0, 1fr);
+  gap: 18px;
+  align-items: stretch;
+}
+
+.layout.review {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.panel {
+  min-width: 0;
+  padding: 18px 20px;
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  background: var(--panel);
+}
+
+.panel-heading {
+  margin-bottom: 14px;
+}
+
+.panel-heading h1, .panel-heading h2 {
+  margin: 0;
+  font-size: 1.58rem;
+  font-weight: 730;
+  line-height: 1.15;
+  letter-spacing: -0.025em;
+  overflow-wrap: anywhere;
+}
+
+.panel-heading p {
+  margin: 4px 0 0;
+  color: var(--muted);
+}
+
+.composer form, .glucose form, .field {
+  display: grid;
+  min-width: 0;
+}
+
+.composer form {
+  gap: 12px;
+}
+
+.glucose form, #glucose-readings {
+  display: grid;
+  gap: 10px;
+}
+
+#glucose-readings {
+  margin-top: 12px;
+  max-height: 300px;
+  overflow-y: auto;
+}
+
+.glucose .status:empty {
+  display: none;
+}
+
+.glucose h3 {
+  margin: 0 0 8px;
+  font-size: 1.1rem;
+}
+
+.glucose .record-meta {
+  margin: 5px 0;
+}
+
+.reading-inputs {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(96px, auto);
+  gap: 9px;
+}
+
+.field {
+  gap: 5px;
+}
+
+fieldset.field {
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.field label, .field legend {
+  padding: 0;
+  font-weight: 660;
+}
+
+.field legend {
+  margin-bottom: 5px;
+}
+
+.field select, .field textarea, .field input {
+  width: 100%;
+  min-width: 0;
+  min-height: 45px;
+  padding: 7px 11px;
+  border: 1px solid var(--control-border);
+  border-radius: 9px;
+  background: var(--surface);
+  color: inherit;
+}
+
+.field textarea {
+  min-height: 88px;
+  line-height: 1.35;
+  resize: vertical;
+}
+
+.field textarea::placeholder {
+  color: var(--muted);
+  opacity: 1;
+}
+
+.tools > label {
+  display: inline-flex;
+  min-height: 46px;
+  padding: 0.4rem 0.85rem;
+  align-items: center;
+  border: 1px solid var(--control-border);
+  border-radius: 9px;
+  background: var(--raised);
+  font-weight: 650;
+  line-height: 1.2;
+  cursor: pointer;
+}
+
+.tools > label:hover, .tools > label:focus-within {
+  border-color: var(--mint);
+}
+
+.preview {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.preview video, .preview img, .record-photo {
+  display: block;
+  width: auto;
+  max-width: 100%;
+  max-height: 240px;
+  border-radius: 10px;
+  object-fit: contain;
+}
+
+.preview video {
+  background: var(--surface);
+}
+
+.form-actions {
+  justify-content: flex-end;
+}
+
+.primary {
+  border-color: var(--mint);
+  background: var(--mint);
+  color: var(--mint-ink);
+}
+
+.primary:not(:disabled):hover {
+  border-color: #b5f8e4;
+  background: #b5f8e4;
+}
+
+.quiet {
+  background: transparent;
+  color: var(--muted);
+  border-color: transparent;
+}
+
+.status {
+  margin: 0;
+  color: var(--gold);
+  overflow-wrap: anywhere;
+}
+
+#records {
+  display: grid;
+  gap: 10px;
+  max-height: min(420px, 60vh);
+  overflow-y: auto;
+  overscroll-behavior-y: contain;
+  scrollbar-color: var(--border) transparent;
+}
+
+.review #records {
+  max-height: none;
+  overflow-y: visible;
+}
+
+.record, .empty-state {
+  min-width: 0;
+  padding: 13px 14px;
+  border: 1px solid var(--border);
+  border-radius: 11px;
+  background: var(--surface);
+  overflow-wrap: anywhere;
+}
+
+.record-meta {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 4px 12px;
+  color: var(--mint);
+  font-weight: 670;
+}
+
+.record-meta time {
+  color: var(--muted);
+  font-weight: 500;
+}
+
+.record-note {
+  margin: 6px 0 0;
+  white-space: pre-wrap;
+}
+
+.record-photo {
+  margin-top: 10px;
+}
+
+.empty-state {
+  margin: 0;
+  color: var(--muted);
+  border-style: dashed;
+}
+
+.empty-state > :first-child {
+  margin-top: 0;
+}
+
+.empty-state > :last-child {
+  margin-bottom: 0;
+}
+
+.local-note {
+  margin: 13px 0 0;
+  color: var(--muted);
+}
+
+.local-note p {
+  margin: 0;
+}
+
+.evidence-button {
+  margin-top: 12px;
+}
+
+.report-print-only, .print-report {
+  display: none;
+}
+
+.review .print-report, .doctor .print-report {
+  display: inline-block;
+  margin-top: 12px;
+  margin-inline-start: 8px;
+}
+
+@media print {
+  body.printing-report,
+  .printing-report .timeline,
+  .printing-report .record {
+    background: white;
+    color: black;
+    border: 0;
+  }
+
+  .printing-report .masthead,
+  .printing-report .panel-heading,
+  .printing-report .local-note,
+  .printing-report .glucose,
+  .printing-report .record:not(.print-selected),
+  .printing-report button {
+    display: none !important;
+  }
+
+  .printing-report .record-meta,
+  .printing-report .record-meta time {
+    color: inherit;
+  }
+
+  .printing-report .report-print-only {
+    display: block;
+  }
+}
+
+.preview img {
+  max-height: 100px;
+}
+
+#follow-up-field textarea {
+  min-height: 60px;
+}
+
+dialog {
+  width: min(1120px, calc(100% - 24px));
+  max-height: calc(100% - 24px);
+  padding: 20px;
+  border: 1px solid var(--control-border);
+  border-radius: 16px;
+  background: var(--panel);
+  color: inherit;
+}
+
+dialog::backdrop {
+  background: rgb(3 8 15 / 86%);
+}
+
+dialog h2 {
+  margin: 0;
+  line-height: 1.12;
+}
+
+.camera-grid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px;
+}
+
+.camera-grid figure {
+  flex: 1 1 320px;
+  min-width: 0;
+  margin: 0;
+}
+
+.camera-grid figcaption {
+  margin-bottom: 6px;
+  font-weight: 660;
+  color: var(--mint);
+}
+
+.camera-grid video, .camera-grid img {
+  display: block;
+  width: 100%;
+  height: min(55vh, 540px);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: #050b15;
+  object-fit: contain;
+}
+
+dialog .form-actions, dialog .status:not(:empty) {
+  margin-top: 12px;
+}
+
+@media (max-width: 860px) {
+  .shell {
+    padding-inline: 18px;
+  }
+
+  .layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  #records {
+    max-height: none;
+    overflow-y: visible;
+  }
+}
+
+@media (max-width: 520px) {
+  .shell {
+    padding: 14px 12px;
+  }
+
+  .masthead {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 8px;
+    margin-bottom: 12px;
+  }
+
+  .layout {
+    gap: 12px;
+  }
+
+  .panel {
+    padding: 14px 12px;
+  }
+}

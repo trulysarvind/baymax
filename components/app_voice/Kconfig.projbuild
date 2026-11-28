@@ -1,0 +1,11 @@
+menu "Tuli voice"
+    config TULI_VOICE_URL
+        string "Private HTTPS voice service base URL"
+        default ""
+        help
+            HTTPS address of the paired Tuli host. Requires the host public
+            certificate at voice/tuli-voice-cert.pem when building.
+    config TULI_USB_TEST_TOUCH
+        bool "Enable Iris pointer injection for USB development"
+        default n
+endmenu

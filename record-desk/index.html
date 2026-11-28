@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Tuli Record Desk</title>
+  <link rel="stylesheet" href="styles.css">
+  <script src="desk.js" defer></script>
+</head>
+<body>
+  <div class="shell">
+    <header class="masthead">
+      <div class="brand"><strong>Tuli</strong><span>Record Desk</span></div>
+      <div class="tools">
+        <select id="workspace" aria-label="Record type">
+          <option value="care">Care handoff</option>
+          <option value="field">Field response</option>
+          <option value="inspection">Shop inspection</option>
+        </select>
+        <nav class="modes" aria-label="View">
+          <button type="button" id="record-view" aria-pressed="true">Record</button>
+          <button type="button" id="review-view" aria-pressed="false">Review</button>
+          <button type="button" id="doctor-view" aria-pressed="false">Doctor</button>
+        </nav>
+      </div>
+    </header>
+    <main class="layout" id="layout">
+      <section class="panel composer" id="composer" aria-labelledby="entry-title">
+        <header class="panel-heading"><h1 id="entry-title">New medical report</h1></header>
+        <form id="entry-form">
+          <div class="tools">
+            <button type="button" class="primary" id="device-photo">Use Mosaico photo</button>
+            <button type="button" id="open-camera">Open laptop camera</button>
+            <button type="button" id="upload-photo">Choose photo</button>
+            <input type="file" id="photo-file" accept="image/*" hidden>
+          </div>
+          <div class="preview" id="preview" hidden>
+            <img id="draft-photo" alt="Photo attached to this draft">
+            <button type="button" class="quiet" id="remove-photo">Remove photo</button>
+          </div>
+          <div class="field">
+            <label for="source">Recorded by</label>
+            <select id="source"></select>
+          </div>
+          <div class="field">
+            <label for="finding" id="finding-label">Observation</label>
+            <textarea id="finding" rows="2" maxlength="2000" required></textarea>
+          </div>
+          <div class="tools" id="officer-note-tools" hidden>
+            <button type="button" id="officer-note">Import officer note</button>
+          </div>
+          <div class="field" id="follow-up-field" hidden>
+            <label for="follow-up">Follow-up note (optional)</label>
+            <textarea id="follow-up" rows="2" maxlength="400"></textarea>
+          </div>
+          <div class="form-actions">
+            <button class="primary" id="save-entry" type="submit">Save medical report</button>
+          </div>
+          <p class="status" id="status" role="status"></p>
+        </form>
+      </section>
+      <section class="panel timeline" aria-labelledby="timeline-title">
+        <header class="panel-heading">
+          <h2 id="timeline-title" tabindex="-1">Care handoff</h2>
+          <p id="timeline-count" aria-live="polite"></p>
+        </header>
+        <div id="records"></div>
+      </section>
+      <section class="panel glucose" id="glucose-panel" aria-labelledby="glucose-title" hidden>
+        <header class="panel-heading"><h2 id="glucose-title">Glucose readings</h2></header>
+        <form id="glucose-form">
+          <div class="field">
+            <label for="glucose-case">Case label</label>
+            <input id="glucose-case" maxlength="40" placeholder="e.g. Demo case A" required>
+          </div>
+          <div class="reading-inputs">
+            <div class="field">
+              <label for="glucose-value">Reading</label>
+              <input id="glucose-value" type="number" step="any" min="0.01" inputmode="decimal" required>
+            </div>
+            <div class="field">
+              <label for="glucose-unit">Unit</label>
+              <select id="glucose-unit">
+                <option value="mg/dL">mg/dL</option>
+                <option value="mmol/L">mmol/L</option>
+              </select>
+            </div>
+          </div>
+          <div class="field">
+            <label for="glucose-time">Reading time (optional)</label>
+            <input id="glucose-time" type="datetime-local">
+          </div>
+          <button type="submit" class="primary">Save manual reading</button>
+          <p class="status" id="glucose-status" role="status"></p>
+        </form>
+        <div id="glucose-readings"></div>
+      </section>
+    </main>
+    <footer class="local-note">Records are saved in this browser.</footer>
+  </div>
+
+  <dialog id="camera-dialog" aria-labelledby="camera-title">
+    <header class="masthead">
+      <h2 id="camera-title">Camera</h2>
+      <button type="button" id="close-camera">Close</button>
+    </header>
+    <div class="camera-grid" id="camera-grid">
+      <figure id="saved-frame" hidden>
+        <figcaption id="photo-time">Saved photo</figcaption>
+        <img id="saved-photo" alt="Evidence saved with this record">
+      </figure>
+      <figure id="live-frame" hidden>
+        <figcaption>Live camera</figcaption>
+        <video id="camera-video" autoplay muted playsinline></video>
+      </figure>
+    </div>
+    <p class="status" id="camera-status" role="status"></p>
+    <div class="form-actions">
+      <button class="primary" type="button" id="capture-photo" hidden>Capture photo</button>
+      <button class="primary" type="button" id="compare-live" hidden>Compare with live camera</button>
+    </div>
+  </dialog>
+</body>
+</html>
