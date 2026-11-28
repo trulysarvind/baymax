@@ -8,7 +8,7 @@ Use the **Patient** and **Officer** controls on the home screen to switch roles.
 - **Child** uses simple questions and encourages a child who is worried or hurt to find a trusted grown-up.
 - **Soothe** lowers the speaker level and slows Tuli's speech. The caregiver starts and ends the call and stays with the baby.
 - **Wound check** offers a live camera preview, optional photo sharing, and a touch checklist. Answers guide the user toward emergency help, a clinician, or a follow-up reminder. Patients who report diabetes and a new foot or toe wound are directed to their clinic that day. [NHS cuts and grazes guidance](https://www.nhs.uk/conditions/Cuts-and-grazes/) · [CDC diabetes care schedule](https://www.cdc.gov/diabetes/treatment/your-diabetes-care-schedule.html)
-- **Insulin Helper** speaks a short prompt to check the pen label and care plan, then gives the patient a three-second pause to read them. **Reminders** on the same screen can run three independent one-time countdowns for water, a dressing check, or a check-in. Tuli must stay open. When an alert appears, mark it done or snooze it for five minutes.
+- **Insulin Helper → Show pen** opens a local live preview with framing cues. For a demonstration, use an ordinary pen as a prop. **Read label and plan** closes the preview, speaks a short label-check prompt, and gives the patient a three-second pause to read. The helper preview stays on the device. **Reminders** on the same screen can run three independent one-time countdowns for water, a dressing check, or a check-in. Tuli must stay open. When an alert appears, mark it done or snooze it for five minutes.
 
 ## Voice setup
 

@@ -24,8 +24,8 @@ static const char *const reminder_names[] = {
 static const care_copy_t pages[CARE_PAGE_COUNT] = {
     [CARE_INSULIN_START] = {
         "INSULIN HELPER", {"Review your", "insulin label"},
-        {"Have your label and written plan."},
-        {"Start label review", "Reminders"},
+        {"Have your label and written plan.", "The camera shows a preview here."},
+        {"Show pen", "Reminders"},
     },
     [CARE_INSULIN_PAUSE] = {
         "INSULIN HELPER", {"Review your", "label and plan"},
@@ -187,6 +187,7 @@ static care_effect_t finish_evidence(care_flow_t *flow, care_page_t page)
     flow->evidence = CARE_EVIDENCE_IDLE;
     flow->evidence_guide = CARE_FRAME_GUIDE_NONE;
     flow->evidence_send_failed = false;
+    flow->evidence_label_review = false;
     return CARE_EFFECT_END_EVIDENCE;
 }
 
@@ -248,7 +249,7 @@ care_effect_t care_back(care_flow_t *flow)
         flow->page = CARE_INSULIN_START;
         break;
     case CARE_EVIDENCE:
-        return finish_evidence(flow, CARE_HOME);
+        return finish_evidence(flow, flow->evidence_label_review ? CARE_INSULIN_START : CARE_HOME);
     default:
         flow->page = CARE_HOME;
         break;
@@ -300,8 +301,25 @@ static void select_timer(care_flow_t *flow, unsigned row, uint64_t now)
     }
 }
 
-static care_effect_t select_evidence(care_flow_t *flow, unsigned row)
+static care_effect_t select_label_preview(care_flow_t *flow, unsigned row, uint64_t now)
 {
+    if (flow->evidence == CARE_EVIDENCE_FAILED && row == 0) {
+        return start_evidence(flow);
+    }
+    if ((flow->evidence == CARE_EVIDENCE_LIVE && row == 0) ||
+        ((flow->evidence == CARE_EVIDENCE_STARTING || flow->evidence == CARE_EVIDENCE_FAILED) && row == 1)) {
+        flow->insulin_review_until = now + INSULIN_REVIEW_PAUSE_MS;
+        finish_evidence(flow, CARE_INSULIN_PAUSE);
+        return CARE_EFFECT_END_EVIDENCE_AND_REVIEW_LABEL;
+    }
+    return CARE_EFFECT_NONE;
+}
+
+static care_effect_t select_evidence(care_flow_t *flow, unsigned row, uint64_t now)
+{
+    if (flow->evidence_label_review) {
+        return select_label_preview(flow, row, now);
+    }
     const bool patient = flow->profile == CARE_PATIENT_PROFILE;
     switch (flow->evidence) {
     case CARE_EVIDENCE_LIVE:
@@ -345,7 +363,7 @@ static care_effect_t select_evidence(care_flow_t *flow, unsigned row)
 care_effect_t care_select(care_flow_t *flow, unsigned row, uint64_t now)
 {
     if (flow->page == CARE_EVIDENCE) {
-        return select_evidence(flow, row);
+        return select_evidence(flow, row, now);
     }
     if (flow->page == CARE_HOME || row >= 3 || !pages[flow->page].action[row] ||
             (flow->page == CARE_VOICE_CONSENT && row == 1 &&
@@ -389,9 +407,8 @@ care_effect_t care_select(care_flow_t *flow, unsigned row, uint64_t now)
         break;
     case CARE_INSULIN_START:
         if (row == 0) {
-            flow->insulin_review_until = now + INSULIN_REVIEW_PAUSE_MS;
-            flow->page = CARE_INSULIN_PAUSE;
-            return CARE_EFFECT_INSULIN_LABEL_PROMPT;
+            flow->evidence_label_review = true;
+            return start_evidence(flow);
         }
         flow->page = CARE_REMINDERS;
         break;
@@ -461,8 +478,41 @@ static const char *evidence_live_hint(care_frame_guide_t guide)
     }
 }
 
+static care_copy_t label_preview_copy(const care_flow_t *flow)
+{
+    care_copy_t copy = {.section = "INSULIN HELPER"};
+    switch (flow->evidence) {
+    case CARE_EVIDENCE_STARTING:
+        copy.body[0] = "Opening camera...";
+        copy.action[1] = "Review without camera";
+        break;
+    case CARE_EVIDENCE_LIVE:
+        copy.body[0] = "Keep the label in view.";
+        if (flow->evidence_guide == CARE_FRAME_GUIDE_DARK) {
+            copy.body[0] = "Add light so you can see the label.";
+        } else if (flow->evidence_guide == CARE_FRAME_GUIDE_STEADY) {
+            copy.body[0] = "Hold the pen steady.";
+        } else if (flow->evidence_guide == CARE_FRAME_GUIDE_ALIGN) {
+            copy.body[0] = "Center the pen in the preview.";
+        }
+        copy.action[0] = "Read label and plan";
+        break;
+    case CARE_EVIDENCE_FAILED:
+        copy.body[0] = "Camera unavailable.";
+        copy.action[0] = "Try camera again";
+        copy.action[1] = "Review without camera";
+        break;
+    default:
+        break;
+    }
+    return copy;
+}
+
 static care_copy_t evidence_copy(const care_flow_t *flow)
 {
+    if (flow->evidence_label_review) {
+        return label_preview_copy(flow);
+    }
     const bool patient = flow->profile == CARE_PATIENT_PROFILE;
     care_copy_t copy = {.section = patient ? "WOUND CAMERA" : "PATIENT CAMERA"};
     switch (flow->evidence) {

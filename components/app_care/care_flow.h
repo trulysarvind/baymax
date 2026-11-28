@@ -55,7 +55,7 @@ typedef enum {
     CARE_EFFECT_LOCK_EVIDENCE,
     CARE_EFFECT_SEND_EVIDENCE,
     CARE_EFFECT_END_EVIDENCE,
-    CARE_EFFECT_INSULIN_LABEL_PROMPT,
+    CARE_EFFECT_END_EVIDENCE_AND_REVIEW_LABEL,
 } care_effect_t;
 
 typedef struct {
@@ -68,6 +68,7 @@ typedef struct {
     care_evidence_status_t evidence;
     care_frame_guide_t evidence_guide;
     bool evidence_send_failed;
+    bool evidence_label_review;
     care_reminder_t selected;
     care_reminder_t due;
     uint64_t deadline[CARE_REMINDER_COUNT]; /* Monotonic milliseconds, zero when inactive. */

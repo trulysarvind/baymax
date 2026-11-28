@@ -114,7 +114,7 @@ static bool poll_evidence(struct app_care *app)
         return false;
     }
     const care_evidence_status_t status = app->platform.evidence_status();
-    if (previous == CARE_EVIDENCE_CAPTURING && status == CARE_EVIDENCE_FROZEN) {
+    if (!app->flow.evidence_label_review && previous == CARE_EVIDENCE_CAPTURING && status == CARE_EVIDENCE_FROZEN) {
         /* Capture and send authorizes this exact frozen frame to be uploaded. */
         app->flow.evidence = CARE_EVIDENCE_SENDING;
         run_effect(app, CARE_EFFECT_SEND_EVIDENCE);
@@ -182,7 +182,8 @@ static void run_effect(struct app_care *app, care_effect_t effect)
     case CARE_EFFECT_START_EVIDENCE:
         if (!app->platform.evidence_preview || !app->platform.evidence_status ||
                 !app->platform.evidence_preview(app->ui, GSP_TULI_BIND_CAMERA_FRAME,
-                                               app->flow.profile == CARE_PATIENT_PROFILE)) {
+                                               app->flow.profile == CARE_PATIENT_PROFILE &&
+                                               !app->flow.evidence_label_review)) {
             app->flow.evidence = CARE_EVIDENCE_FAILED;
         }
         break;
@@ -198,12 +199,11 @@ static void run_effect(struct app_care *app, care_effect_t effect)
         }
         break;
     case CARE_EFFECT_END_EVIDENCE:
+    case CARE_EFFECT_END_EVIDENCE_AND_REVIEW_LABEL:
         if (app->platform.evidence_end) {
             app->platform.evidence_end();
         }
-        break;
-    case CARE_EFFECT_INSULIN_LABEL_PROMPT:
-        if (app->platform.insulin_label_prompt) {
+        if (effect == CARE_EFFECT_END_EVIDENCE_AND_REVIEW_LABEL && app->platform.insulin_label_prompt) {
             app->platform.insulin_label_prompt();
         }
         break;
