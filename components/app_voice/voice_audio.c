@@ -24,6 +24,7 @@ static struct {
     atomic_bool quiet;
     atomic_bool chime;
     atomic_bool photo_sent;
+    atomic_bool insulin_label;
     atomic_int frame_guide;
     bool mic_signal_logged;
     int16_t capture[TULI_AUDIO_SAMPLES * 2];
@@ -40,6 +41,8 @@ extern const uint8_t guide_steady_start[] asm("_binary_guide_steady_pcm_start");
 extern const uint8_t guide_steady_end[] asm("_binary_guide_steady_pcm_end");
 extern const uint8_t guide_sent_start[] asm("_binary_guide_sent_pcm_start");
 extern const uint8_t guide_sent_end[] asm("_binary_guide_sent_pcm_end");
+extern const uint8_t guide_insulin_start[] asm("_binary_guide_insulin_pcm_start");
+extern const uint8_t guide_insulin_end[] asm("_binary_guide_insulin_pcm_end");
 
 static const struct {
     const uint8_t *start;
@@ -98,7 +101,7 @@ static void play_clip(const uint8_t *cursor, const uint8_t *end, care_frame_guid
         remaining -= bytes;
     }
     if (!remaining) {
-        ESP_LOGI("tuli_voice_audio", "Spoken camera cue played (%d)", guide);
+        ESP_LOGI("tuli_voice_audio", "Spoken local cue played (%d)", guide);
     }
 }
 
@@ -115,6 +118,7 @@ static void speaker_worker(void *arg)
         if (atomic_load(&audio.live)) {
             last_guide = CARE_FRAME_GUIDE_NONE;
             atomic_store(&audio.photo_sent, false);
+            atomic_store(&audio.insulin_label, false);
             const int requested = atomic_load(&audio.quiet) ? 55 : 75;
             if (!was_live || volume != requested) {
                 esp_codec_dev_set_out_vol(audio.speaker, requested);
@@ -140,12 +144,14 @@ static void speaker_worker(void *arg)
         } else {
             was_live = false;
             played_voice = false;
-            if (atomic_exchange(&audio.photo_sent, false)) {
+            const bool insulin_label = atomic_exchange(&audio.insulin_label, false);
+            if (insulin_label || atomic_exchange(&audio.photo_sent, false)) {
                 if (volume != 68) {
                     esp_codec_dev_set_out_vol(audio.speaker, 68);
                     volume = 68;
                 }
-                play_clip(guide_sent_start, guide_sent_end, CARE_FRAME_GUIDE_NONE);
+                play_clip(insulin_label ? guide_insulin_start : guide_sent_start,
+                          insulin_label ? guide_insulin_end : guide_sent_end, CARE_FRAME_GUIDE_NONE);
                 continue;
             }
             const care_frame_guide_t guide = atomic_load(&audio.frame_guide);
@@ -285,4 +291,9 @@ void voice_audio_frame_guide(care_frame_guide_t guide)
 void voice_audio_photo_sent(void)
 {
     atomic_store(&audio.photo_sent, true);
+}
+
+void voice_audio_insulin_label(void)
+{
+    atomic_store(&audio.insulin_label, true);
 }

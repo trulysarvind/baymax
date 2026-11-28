@@ -343,6 +343,11 @@ void app_voice_photo_sent(void)
     voice_audio_photo_sent();
 }
 
+void app_voice_insulin_label(void)
+{
+    voice_audio_insulin_label();
+}
+
 const char *app_voice_host_certificate(void)
 {
 #if TULI_HAS_AGORA

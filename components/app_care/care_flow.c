@@ -6,6 +6,7 @@
 
 #define MINUTE_MS 60000ULL
 #define SNOOZE_MINUTES 5
+#define INSULIN_REVIEW_PAUSE_MS 3000ULL
 
 static const char *const mode_names[] = {
     [CARE_ADULT] = "Older adult check-in",
@@ -21,6 +22,20 @@ static const char *const reminder_names[] = {
 };
 
 static const care_copy_t pages[CARE_PAGE_COUNT] = {
+    [CARE_INSULIN_START] = {
+        "INSULIN HELPER", {"Review your", "insulin label"},
+        {"Have your label and written plan."},
+        {"Start label review", "Reminders"},
+    },
+    [CARE_INSULIN_PAUSE] = {
+        "INSULIN HELPER", {"Review your", "label and plan"},
+        {"Take a moment to read both."},
+    },
+    [CARE_INSULIN_FINISH] = {
+        "INSULIN HELPER", {"Follow your", "prescribed plan"},
+        {"Ask your care team if unsure."},
+        {"Done"},
+    },
     [CARE_TALK] = {
         "PATIENT", {"Talk with Tuli"},
         {"Choose a check-in."},
@@ -177,7 +192,7 @@ static care_effect_t finish_evidence(care_flow_t *flow, care_page_t page)
 
 care_effect_t care_home_select(care_flow_t *flow, unsigned row)
 {
-    static const care_page_t actions[] = {CARE_TALK, CARE_EVIDENCE, CARE_REMINDERS};
+    static const care_page_t actions[] = {CARE_TALK, CARE_EVIDENCE, CARE_INSULIN_START};
     if (flow->page != CARE_HOME) {
         return CARE_EFFECT_NONE;
     }
@@ -226,6 +241,11 @@ care_effect_t care_back(care_flow_t *flow)
         flow->page = flow->reminder_origin;
         break;
     case CARE_REMINDER_DUE:
+        break;
+    case CARE_INSULIN_PAUSE:
+    case CARE_INSULIN_FINISH:
+        flow->insulin_review_until = 0;
+        flow->page = CARE_INSULIN_START;
         break;
     case CARE_EVIDENCE:
         return finish_evidence(flow, CARE_HOME);
@@ -367,6 +387,14 @@ care_effect_t care_select(care_flow_t *flow, unsigned row, uint64_t now)
     case CARE_REMINDERS:
         open_reminder(flow, (care_reminder_t)row);
         break;
+    case CARE_INSULIN_START:
+        if (row == 0) {
+            flow->insulin_review_until = now + INSULIN_REVIEW_PAUSE_MS;
+            flow->page = CARE_INSULIN_PAUSE;
+            return CARE_EFFECT_INSULIN_LABEL_PROMPT;
+        }
+        flow->page = CARE_REMINDERS;
+        break;
     case CARE_REMINDER_DELAY:
     case CARE_REMINDER_ACTIVE:
     case CARE_REMINDER_DUE:
@@ -377,6 +405,16 @@ care_effect_t care_select(care_flow_t *flow, unsigned row, uint64_t now)
         break;
     }
     return CARE_EFFECT_NONE;
+}
+
+bool care_advance_insulin_review(care_flow_t *flow, uint64_t now)
+{
+    if (flow->page != CARE_INSULIN_PAUSE || now < flow->insulin_review_until) {
+        return false;
+    }
+    flow->insulin_review_until = 0;
+    flow->page = CARE_INSULIN_FINISH;
+    return true;
 }
 
 bool care_show_due(care_flow_t *flow, uint64_t now)

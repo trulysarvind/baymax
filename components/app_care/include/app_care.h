@@ -51,6 +51,7 @@ typedef struct {
     void (*evidence_end)(void);
     care_evidence_status_t (*evidence_status)(void);
     care_frame_guide_t (*evidence_guide)(void);
+    void (*insulin_label_prompt)(void);
 } app_care_platform_t;
 
 /* The caller owns ui, which must outlive the controller. Callbacks may not block. */

@@ -13,6 +13,7 @@ care_voice_status_t app_voice_status(void);
 void app_voice_chime(void);
 void app_voice_frame_guide(care_frame_guide_t guide);
 void app_voice_photo_sent(void);
+void app_voice_insulin_label(void);
 
 /* The configured laptop HTTPS trust anchor, or NULL when unavailable. */
 const char *app_voice_host_certificate(void);

@@ -147,6 +147,7 @@ static void poll(esp_gsp_handle_t ui, void *ctx)
         app->platform.reminder_chime();
     }
     bool changed = due;
+    changed |= care_advance_insulin_review(&app->flow, now);
     if (app->flow.page == CARE_VOICE_SESSION && app->platform.voice_status &&
             app->flow.voice != CARE_VOICE_UNAVAILABLE) {
         const care_voice_status_t status = app->platform.voice_status();
@@ -199,6 +200,11 @@ static void run_effect(struct app_care *app, care_effect_t effect)
     case CARE_EFFECT_END_EVIDENCE:
         if (app->platform.evidence_end) {
             app->platform.evidence_end();
+        }
+        break;
+    case CARE_EFFECT_INSULIN_LABEL_PROMPT:
+        if (app->platform.insulin_label_prompt) {
+            app->platform.insulin_label_prompt();
         }
         break;
     case CARE_EFFECT_NONE:

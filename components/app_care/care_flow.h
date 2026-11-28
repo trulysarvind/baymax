@@ -29,6 +29,9 @@ typedef enum {
     CARE_WOUND_DIABETES,
     CARE_WOUND_DIABETIC_FOOT,
     CARE_OFFICER_HANDOFF,
+    CARE_INSULIN_START,
+    CARE_INSULIN_PAUSE,
+    CARE_INSULIN_FINISH,
     CARE_PAGE_COUNT,
 } care_page_t;
 
@@ -52,6 +55,7 @@ typedef enum {
     CARE_EFFECT_LOCK_EVIDENCE,
     CARE_EFFECT_SEND_EVIDENCE,
     CARE_EFFECT_END_EVIDENCE,
+    CARE_EFFECT_INSULIN_LABEL_PROMPT,
 } care_effect_t;
 
 typedef struct {
@@ -67,6 +71,7 @@ typedef struct {
     care_reminder_t selected;
     care_reminder_t due;
     uint64_t deadline[CARE_REMINDER_COUNT]; /* Monotonic milliseconds, zero when inactive. */
+    uint64_t insulin_review_until;
 } care_flow_t;
 
 typedef struct {
@@ -82,5 +87,6 @@ care_effect_t care_home_select(care_flow_t *flow, unsigned row);
 care_effect_t care_select(care_flow_t *flow, unsigned row, uint64_t now);
 care_effect_t care_back(care_flow_t *flow);
 bool care_show_due(care_flow_t *flow, uint64_t now);
+bool care_advance_insulin_review(care_flow_t *flow, uint64_t now);
 care_copy_t care_get_copy(const care_flow_t *flow, uint64_t now, char *remaining, unsigned capacity);
 const char *care_mode_name(care_mode_t mode);

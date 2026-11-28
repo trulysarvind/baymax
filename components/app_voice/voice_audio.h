@@ -21,3 +21,4 @@ void voice_audio_set_live(bool live, bool quiet);
 void voice_audio_chime(void);
 void voice_audio_frame_guide(care_frame_guide_t guide);
 void voice_audio_photo_sent(void);
+void voice_audio_insulin_label(void);

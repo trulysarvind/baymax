@@ -13,7 +13,7 @@ idf_component_register(SRCS ${voice_sources}
     INCLUDE_DIRS "include"
     REQUIRES app_care
     PRIV_REQUIRES ${voice_requires}
-    EMBED_FILES "guide_align.pcm" "guide_dark.pcm" "guide_steady.pcm" "guide_sent.pcm"
+    EMBED_FILES "guide_align.pcm" "guide_dark.pcm" "guide_steady.pcm" "guide_sent.pcm" "guide_insulin.pcm"
     EMBED_TXTFILES ${voice_embed})
 if(voice_embed)
     target_compile_definitions(${COMPONENT_LIB} PRIVATE TULI_HAS_AGORA=1)

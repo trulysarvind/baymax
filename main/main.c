@@ -57,6 +57,7 @@ void app_main(void)
         .voice_stop = app_voice_stop,
         .voice_status = app_voice_status,
         .reminder_chime = app_voice_chime,
+        .insulin_label_prompt = app_voice_insulin_label,
         .evidence_preview = app_evidence_preview,
         .evidence_lock = app_evidence_lock,
         .evidence_send = app_evidence_send,
